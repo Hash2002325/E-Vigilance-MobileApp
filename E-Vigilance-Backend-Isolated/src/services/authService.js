@@ -31,24 +31,24 @@ class AuthService {
       throw { status: 400, message: 'Password must be at least 6 characters' };
     }
 
-    if (UserModel.emailExists(email)) {
-      throw { status: 409, message: 'Email already registered' };
-    }
+   if (await UserModel.emailExists(email)) {
+  throw { status: 409, message: 'Email already registered' };
+}
 
-    if (UserModel.nicExists(nic)) {
-      throw { status: 409, message: 'NIC already registered' };
-    }
+if (await UserModel.nicExists(nic)) {
+  throw { status: 409, message: 'NIC already registered' };
+}
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create user
-    const newUser = UserModel.createUser({
-      name,
-      email,
-      nic,
-      password: hashedPassword
-    });
+    const newUser = await UserModel.createUser({
+  name,
+  email,
+  nic,
+  password: hashedPassword
+});
 
     // Generate JWT token
     const token = this.generateToken(newUser.id);
@@ -74,7 +74,7 @@ class AuthService {
       throw { status: 400, message: 'Email and password are required' };
     }
 
-    const user = UserModel.findByEmail(email);
+    const user = await UserModel.findByEmail(email);
     if (!user) {
       throw { status: 401, message: 'Invalid email or password' };
     }

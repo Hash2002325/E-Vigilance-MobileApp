@@ -1,53 +1,82 @@
-const storage = require('../data/storage');
+const User = require('./schemas/userSchema');
 
 class UserModel {
   // Create new user
-  static createUser(userData) {
-    const { name, email, nic, password } = userData;
-    const role = 'citizen';
-    
-    const newUser = {
-      id: storage.nextUserId++,
-      name,
-      email,
-      nic,
-      password,
-      role,
-      createdAt: new Date().toISOString()
-    };
-    
-    storage.users.push(newUser);
-    return newUser;
+  static async createUser(userData) {
+    try {
+      const user = new User(userData);
+      await user.save();
+      
+      return {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        nic: user.nic,
+        role: user.role,
+        createdAt: user.createdAt
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   // Find user by email
-  static findByEmail(email) {
-    return storage.users.find(user => user.email === email);
-  }
-
-  // Find user by NIC
-  static findByNIC(nic) {
-    return storage.users.find(user => user.nic === nic);
+  static async findByEmail(email) {
+    try {
+      const user = await User.findOne({ email: email.toLowerCase() });
+      if (!user) return null;
+      
+      return {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        nic: user.nic,
+        password: user.password,
+        role: user.role,
+        createdAt: user.createdAt
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   // Find user by ID
-  static findById(id) {
-    const user = storage.users.find(user => user.id === id);
-    if (!user) return null;
-    
-    // Return user without password
-    const { password, ...userWithoutPassword } = user;
-    return userWithoutPassword;
+  static async findById(userId) {
+    try {
+      const user = await User.findById(userId);
+      if (!user) return null;
+      
+      return {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        nic: user.nic,
+        role: user.role,
+        createdAt: user.createdAt
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   // Check if email exists
-  static emailExists(email) {
-    return !!this.findByEmail(email);
+  static async emailExists(email) {
+    try {
+      const user = await User.findOne({ email: email.toLowerCase() });
+      return !!user;
+    } catch (error) {
+      throw error;
+    }
   }
 
   // Check if NIC exists
-  static nicExists(nic) {
-    return !!this.findByNIC(nic);
+  static async nicExists(nic) {
+    try {
+      const user = await User.findOne({ nic });
+      return !!user;
+    } catch (error) {
+      throw error;
+    }
   }
 }
 

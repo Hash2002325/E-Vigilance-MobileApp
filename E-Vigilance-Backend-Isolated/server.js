@@ -3,11 +3,17 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 require('dotenv').config();
 
+// Import database connection
+const connectDB = require('./src/config/database');
+
 const authRoutes = require('./src/routes/authRoutes');
 const reportRoutes = require('./src/routes/reportRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+// Connect to MongoDB
+connectDB();
 
 // Middleware
 app.use(cors());
@@ -22,8 +28,9 @@ app.use('/api/reports', reportRoutes);
 app.get('/', (req, res) => {
   res.json({
     success: true,
-    message: 'E-Vigilance Isolated Backend API',
+    message: 'E-Vigilance Backend API',
     version: '1.0.0',
+    database: 'MongoDB Atlas',
     endpoints: {
       auth: {
         register: 'POST /api/auth/register',
@@ -60,10 +67,10 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`
 ╔═══════════════════════════════════════════════╗
-║   🚀 E-Vigilance Isolated Backend Running   ║
+║   🚀 E-Vigilance Backend Running            ║
 ║   📡 Port: ${PORT}                               ║
 ║   🌐 URL: http://localhost:${PORT}              ║
-║   💾 Storage: In-Memory (No Database)        ║
+║   💾 Database: MongoDB Atlas                 ║
 ╚═══════════════════════════════════════════════╝
   `);
 });

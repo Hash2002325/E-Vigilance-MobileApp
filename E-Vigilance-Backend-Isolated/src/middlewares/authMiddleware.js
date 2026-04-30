@@ -3,7 +3,7 @@ const UserModel = require('../models/userModel');
 
 class AuthMiddleware {
   // Verify JWT token from request
-  static verifyToken(req, res, next) {
+  static async authenticate(req, res, next) {
     try {
       const authHeader = req.headers.authorization;
       
@@ -16,7 +16,9 @@ class AuthMiddleware {
 
       const token = authHeader.substring(7);
       const decoded = AuthService.verifyToken(token);
-      const user = UserModel.findById(decoded.userId);
+      
+      // Fetch user from database (now async)
+      const user = await UserModel.findById(decoded.userId);
       
       if (!user) {
         return res.status(401).json({
@@ -25,6 +27,8 @@ class AuthMiddleware {
         });
       }
 
+      // Store userId in request for controllers to use
+      req.userId = decoded.userId;
       req.user = user;
       next();
     } catch (error) {

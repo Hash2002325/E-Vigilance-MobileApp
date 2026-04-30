@@ -1,61 +1,134 @@
-const storage = require('../data/storage');
+const Report = require('./schemas/reportSchema');
 
 class ReportModel {
   // Create new report
-  static createReport(reportData) {
-    const newReport = {
-      id: storage.nextReportId++,
-      userId: reportData.userId,
-      evidencePath: reportData.evidencePath || null,
-      vehicleType: reportData.vehicleType,
-      vehicleNumber: reportData.vehicleNumber,
-      vehicleModel: reportData.vehicleModel || null,
-      dateTime: reportData.dateTime,
-      issueType: reportData.issueType,
-      location: reportData.location,
-      latitude: reportData.latitude || null,       
-      longitude: reportData.longitude || null, 
-      additionalDetails: reportData.additionalDetails || null,
-      status: 'In Progress', // Default status
-      createdAt: new Date().toISOString()
-    };
-    
-    storage.reports.push(newReport);
-    return newReport;
+  static async createReport(reportData) {
+    try {
+      const report = new Report(reportData);
+      await report.save();
+      
+      return {
+        id: report._id,
+        userId: report.userId,
+        evidencePath: report.evidencePath,
+        vehicleType: report.vehicleType,
+        vehicleNumber: report.vehicleNumber,
+        vehicleModel: report.vehicleModel,
+        dateTime: report.dateTime,
+        issueType: report.issueType,
+        location: report.location,
+        latitude: report.latitude,
+        longitude: report.longitude,
+        additionalDetails: report.additionalDetails,
+        status: report.status,
+        createdAt: report.createdAt
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   // Get all reports for a user
-  static getUserReports(userId) {
-    return storage.reports
-      .filter(report => report.userId === userId)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+static async getUserReports(userId) {
+  try {
+    console.log('🔍 Fetching reports for userId:', userId);
+    
+    const reports = await Report.find({ userId }).sort({ createdAt: -1 });
+    
+    console.log('📊 Found reports:', reports.length);
+    
+    return reports.map(report => ({
+      id: report._id.toString(),
+      userId: report.userId.toString(),
+      evidencePath: report.evidencePath,
+      vehicleType: report.vehicleType,
+      vehicleNumber: report.vehicleNumber,
+      vehicleModel: report.vehicleModel,
+      dateTime: report.dateTime,
+      issueType: report.issueType,
+      location: report.location,
+      latitude: report.latitude,
+      longitude: report.longitude,
+      additionalDetails: report.additionalDetails,
+      status: report.status,
+      createdAt: report.createdAt
+    }));
+  } catch (error) {
+    console.error('❌ Error fetching reports:', error);
+    throw error;
   }
+}
 
   // Get single report by ID
-  static getReportById(reportId) {
-    return storage.reports.find(report => report.id === reportId);
+  static async getReportById(reportId) {
+    try {
+      const report = await Report.findById(reportId);
+      if (!report) return null;
+      
+      return {
+        id: report._id,
+        userId: report.userId,
+        evidencePath: report.evidencePath,
+        vehicleType: report.vehicleType,
+        vehicleNumber: report.vehicleNumber,
+        vehicleModel: report.vehicleModel,
+        dateTime: report.dateTime,
+        issueType: report.issueType,
+        location: report.location,
+        latitude: report.latitude,
+        longitude: report.longitude,
+        additionalDetails: report.additionalDetails,
+        status: report.status,
+        createdAt: report.createdAt
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   // Get user statistics
-  static getUserStats(userId) {
-    const userReports = storage.reports.filter(r => r.userId === userId);
-    
-    return {
-      total: userReports.length,
-      completed: userReports.filter(r => r.status === 'Completed').length,
-      inProgress: userReports.filter(r => r.status === 'In Progress').length,
-      rejected: userReports.filter(r => r.status === 'Rejected').length
-    };
+  static async getUserStats(userId) {
+    try {
+      const total = await Report.countDocuments({ userId });
+      const completed = await Report.countDocuments({ userId, status: 'Completed' });
+      const inProgress = await Report.countDocuments({ userId, status: 'In Progress' });
+      const rejected = await Report.countDocuments({ userId, status: 'Rejected' });
+      
+      return {
+        total,
+        completed,
+        inProgress,
+        rejected
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
-  // Update report status (for testing)
-  static updateStatus(reportId, status) {
-    const report = storage.reports.find(r => r.id === reportId);
-    if (report) {
-      report.status = status;
-      return report;
+  // Get all reports (for admin)
+  static async getAllReports() {
+    try {
+      const reports = await Report.find().sort({ createdAt: -1 });
+      
+      return reports.map(report => ({
+        id: report._id,
+        userId: report.userId,
+        evidencePath: report.evidencePath,
+        vehicleType: report.vehicleType,
+        vehicleNumber: report.vehicleNumber,
+        vehicleModel: report.vehicleModel,
+        dateTime: report.dateTime,
+        issueType: report.issueType,
+        location: report.location,
+        latitude: report.latitude,
+        longitude: report.longitude,
+        additionalDetails: report.additionalDetails,
+        status: report.status,
+        createdAt: report.createdAt
+      }));
+    } catch (error) {
+      throw error;
     }
-    return null;
   }
 }
 
