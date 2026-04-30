@@ -103,6 +103,7 @@ class _AdditionalDetailsPageState extends State<AdditionalDetailsPage> {
   final result = await ReportService.createReport(
     token: token,
     reportData: reportData,
+    imagePath: widget.reportData.evidencePath, 
   );
 
   // Hide loading

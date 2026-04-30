@@ -5,21 +5,35 @@ class ReportService {
   // Base URL - use 10.0.2.2 for Android Emulator, localhost for Chrome
   static const String baseUrl = 'http://10.0.2.2:5000/api/reports';
 
-  // Create new report
+  // Create new report with file upload
   static Future<Map<String, dynamic>> createReport({
     required String token,
     required Map<String, dynamic> reportData,
+    String? imagePath, // Optional image file path
   }) async {
     try {
-      final response = await http.post(
-        Uri.parse(baseUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: json.encode(reportData),
-      );
-
+      var request = http.MultipartRequest('POST', Uri.parse(baseUrl));
+      
+      // Add authorization header
+      request.headers['Authorization'] = 'Bearer $token';
+      
+      // Add image file if provided
+      if (imagePath != null && imagePath.isNotEmpty) {
+        var file = await http.MultipartFile.fromPath('evidence', imagePath);
+        request.files.add(file);
+      }
+      
+      // Add all other fields
+      reportData.forEach((key, value) {
+        if (value != null) {
+          request.fields[key] = value.toString();
+        }
+      });
+      
+      // Send request
+      var streamedResponse = await request.send();
+      var response = await http.Response.fromStream(streamedResponse);
+      
       final data = json.decode(response.body);
       return data;
     } catch (e) {
